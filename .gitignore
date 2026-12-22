@@ -1,0 +1,23 @@
+# 项目缓存与验收产物（含模型、样本、报告、缩略图）
+.cullcache/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 临时输出
+gui_out.txt
+*.log

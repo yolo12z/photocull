@@ -1,0 +1,9 @@
+# 统一按 LF 存储，避免 Windows 下 CRLF 转换导致的无意义差异
+* text=auto eol=lf
+
+# 二进制文件不做换行转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.onnx binary
+*.parquet binary

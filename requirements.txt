@@ -1,0 +1,9 @@
+Pillow>=10.0
+numpy>=1.24
+opencv-python>=4.8
+# GUI（PySide6 精简版即可，含 QtWidgets/QtGui/QtCore）
+PySide6-Essentials>=6.6
+# 可选：闭眼检测
+# mediapipe>=0.10
+# 可选：RAW 内嵌预览 / MakerNotes 对焦点（需系统安装 exiftool 可执行文件）
+# 可选：人物聚类（本地 ArcFace ONNX + YuNet ONNX；OpenCV 已含 DNN 推理与兼容 Haar 检测）
