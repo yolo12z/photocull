@@ -10,18 +10,23 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import XMP_NS
+from .config import RAW_EXT, XMP_NS
 
 ET.register_namespace("x", XMP_NS["x"])
 ET.register_namespace("rdf", XMP_NS["rdf"])
 ET.register_namespace("xmp", XMP_NS["xmp"])
+ET.register_namespace("xmpDM", "http://ns.adobe.com/xap/1.0/DynamicMedia/")
 ET.register_namespace("cull", XMP_NS["cull"])
 ET.register_namespace("dc", "http://purl.org/dc/elements/1.1/")
 
 _A = "{http://ns.adobe.com/xap/1.0/}"
+_DM = "{http://ns.adobe.com/xap/1.0/DynamicMedia/}"
 _C = "{https://photocull.local/ns/1.0/}"
 RATING = _A + "Rating"
 LABEL = _A + "Label"
+# Lightroom 自身写 sidecar 时同时写 Rating 与 xmpDM:pick；但实测导入只应用星级与色标，
+# 旗标仍需 Lightroom 决策交接插件，这里保留 pick 以便其它工具读取完整语义
+PICK = _DM + "pick"
 CULL_STATE = _C + "State"
 
 VALID_LABELS = {"Red", "Yellow", "Green", "Blue", "Purple"}
@@ -50,19 +55,26 @@ class Decision:
 
 
 def sidecar_path(photo_path: str | Path) -> Path:
-    return Path(str(photo_path) + ".xmp")
+    """RAW 用 Adobe 约定的同名 sidecar（IMG.ARW → IMG.xmp）；其它格式用 IMG.JPG.xmp。"""
+    path = Path(photo_path)
+    if path.suffix.lower() in RAW_EXT:
+        return path.with_suffix(".xmp")
+    return Path(str(path) + ".xmp")
 
 
 def target_values(decision: Decision) -> dict:
-    """把选片决策映射为 XMP 属性（待定只写 cull:State）。"""
+    """把选片决策映射为 XMP 属性（待定同时清除旗标并写 cull:State）。"""
     attrs: dict[str, str] = {}
     if decision.state == "reject":
         attrs[RATING] = "-1"
+        attrs[PICK] = "-1"
     elif decision.state == "keep":
         attrs[RATING] = str(max(0, min(5, decision.rating)))
+        attrs[PICK] = "1"
     elif decision.state == "maybe":
         if decision.rating > 0:
             attrs[RATING] = str(decision.rating)
+        attrs[PICK] = "0"
         attrs[CULL_STATE] = "maybe"
     if decision.color_label:
         label = decision.color_label.strip().capitalize()
@@ -90,6 +102,11 @@ def read_xmp(path: str | Path) -> dict:
             data["rating"] = None
     if LABEL in desc.attrib:
         data["label"] = desc.attrib[LABEL]
+    if PICK in desc.attrib:
+        try:
+            data["pick"] = int(desc.attrib[PICK])
+        except ValueError:
+            data["pick"] = None
     if CULL_STATE in desc.attrib:
         data["cull_state"] = desc.attrib[CULL_STATE]
     return data
@@ -117,7 +134,7 @@ def build_xmp(existing_text: str | None, decision: Decision) -> str:
     root = _build_root(existing_text)
     desc = _ensure_description(root)
     attrs = target_values(decision)
-    for key in (RATING, LABEL, CULL_STATE):
+    for key in (RATING, LABEL, PICK, CULL_STATE):
         desc.attrib.pop(key, None)
     for key, value in attrs.items():
         desc.attrib[key] = value
@@ -237,6 +254,8 @@ def precheck_export(conn, project_id: int) -> dict:
             if "rating" in existing and str(existing["rating"]) != expected.get(RATING):
                 conflict = True
             if "label" in existing and existing["label"] != expected.get(LABEL):
+                conflict = True
+            if "pick" in existing and str(existing["pick"]) != expected.get(PICK):
                 conflict = True
             if existing.get("cull_state") and existing["cull_state"] != expected.get(CULL_STATE):
                 conflict = True

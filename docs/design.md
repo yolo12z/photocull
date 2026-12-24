@@ -210,12 +210,13 @@ thirds_bonus: 主体能量落在三分法交点附近=1
 
 ## 8. XMP sidecar
 
-- sidecar 路径：`<原图完整文件名>.xmp`（如 `IMG_0001.CR2.xmp`），只写选片字段，不触碰原图。
-- 字段映射：`xmp:Rating` 0—5（reject → -1）、`xmp:Label`（Red/Yellow/Green/Blue/Purple）、`cull:State=maybe`（自建命名空间，待定）。
+- sidecar 路径：RAW 用 Adobe 约定的同名 sidecar `<主干名>.xmp`（如 `IMG_0001.CR2` → `IMG_0001.xmp`），其它格式用 `<原图完整文件名>.xmp`（如 `IMG_0002.JPG.xmp`）；只写选片字段，不触碰原图。
+- 字段映射：`xmp:Rating` 0—5（reject → -1）、`xmp:Label`（Red/Yellow/Green/Blue/Purple）、`xmpDM:pick`（1/0/-1，与 Lightroom 自身写法一致）、`cull:State=maybe`（自建命名空间，待定）。
 - 合并：解析已有 XMP，只更新上述属性，其余节点/属性原样保留；解析失败或已有冲突 → `xmp_conflicts`。
 - 冲突：默认“合并，用户决策优先”；覆盖前自动备份 `.xmp.bak`（已存在则加时间戳）；支持跳过/覆盖/另存 `<name>.new.xmp`。
 - 预检：将写入数、已有 sidecar 数、冲突数、无权限数、占位更新项。
 - Lightroom 兼容测试清单：星级、色标、拒绝标记必测；关键词、版权字段读写验证；Lr 已编辑时提示先 `Metadata → Save Metadata to Files`。
+- 实测结论（Lightroom Classic 15.0，见 `.cullcache/reports/raw-sidecar-acceptance-20261222`）：RAW 导入会应用 `xmp:Rating` 与 `xmp:Label`；JPEG 的独立 sidecar 完全不被读取；两者都不会把 `Rating=-1` / `xmpDM:pick` 变成拒绝旗标，旗标必须走 Lightroom 决策交接插件。
 
 ## 9. 技术栈建议与理由
 

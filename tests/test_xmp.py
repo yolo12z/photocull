@@ -18,6 +18,13 @@ EXISTING = """<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?>
 
 
 class XmpTest(unittest.TestCase):
+    def test_sidecar_naming_follows_adobe_convention(self):
+        # RAW 用同名 sidecar，否则 Lightroom 导入时不会读取
+        self.assertEqual(sidecar_path("D:/p/IMG_0001.ARW").name, "IMG_0001.xmp")
+        self.assertEqual(sidecar_path("D:/p/IMG_0001.NEF").name, "IMG_0001.xmp")
+        # 非 RAW 保持“文件名 + .xmp”，交给支持该约定的工具
+        self.assertEqual(sidecar_path("D:/p/IMG_0001.JPG").name, "IMG_0001.JPG.xmp")
+
     def test_roundtrip_and_merge_preserve_other_fields(self):
         with tempfile.TemporaryDirectory() as tmp:
             photo = Path(tmp) / "IMG_0001.CR2"
@@ -41,13 +48,22 @@ class XmpTest(unittest.TestCase):
             photo = Path(tmp) / "IMG_0002.JPG"
             photo.write_bytes(b"jpg")
             write_xmp(photo, Decision(2, "reject", 4, None))
-            self.assertEqual(read_xmp(sidecar_path(photo))["rating"], -1)
+            data = read_xmp(sidecar_path(photo))
+            self.assertEqual(data["rating"], -1)
+            # 与 Lightroom 自身写法一致：同时写 Rating=-1 与 xmpDM:pick
+            self.assertEqual(data["pick"], -1)
 
             write_xmp(photo, Decision(2, "maybe", 0, "Blue"), action="overwrite")
             data = read_xmp(sidecar_path(photo))
             self.assertEqual(data["cull_state"], "maybe")
             self.assertEqual(data["label"], "Blue")
+            self.assertEqual(data["pick"], 0)
             self.assertNotIn("rating", data)
+
+            write_xmp(photo, Decision(2, "keep", 4, "Green"), action="overwrite")
+            data = read_xmp(sidecar_path(photo))
+            self.assertEqual(data["rating"], 4)
+            self.assertEqual(data["pick"], 1)
 
     def test_copy_action_does_not_touch_original(self):
         with tempfile.TemporaryDirectory() as tmp:

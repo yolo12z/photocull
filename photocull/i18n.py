@@ -107,9 +107,9 @@ TRANSLATIONS = {
     "XMP 预检": "XMP precheck",
     "没有已决策照片可导出。": "No decided photos are available to export.",
     "XMP 预检结果": "XMP precheck results",
-    "JPEG 独立 sidecar 不被 Lightroom 读取；Rating=-1 不等于 Lightroom 拒绝旗标，建议用 Lightroom 决策交接。":
-        "Lightroom does not read standalone JPEG sidecars; Rating=-1 is not Lightroom's reject flag. "
-        "Use the Lightroom decision handoff instead.",
+    "JPEG 独立 sidecar 不被 Lightroom 读取；RAW sidecar 仅应用星级与色标，拒绝旗标需用 Lightroom 决策交接。":
+        "Lightroom ignores standalone sidecars for JPEG, and applies only rating and label from RAW sidecars; "
+        "use the Lightroom decision handoff for reject flags.",
     "已决策照片：{count}": "Decided photos: {count}",
     "已有 sidecar：{count}": "Existing sidecars: {count}",
     "字段冲突：{count}": "Field conflicts: {count}",

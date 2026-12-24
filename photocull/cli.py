@@ -566,8 +566,8 @@ def cmd_export(args) -> int:
     print(f"[预检] 已决策 {pre['decided']}，将写入 {pre['will_write']}，"
           f"已有 sidecar {pre['existing_sidecars']}，冲突 {pre['conflicts']}，"
           f"无权限 {pre['unwritable']}")
-    print("提示：JPEG 独立 sidecar 不被 Lightroom 读取；Rating=-1 不等于 Lightroom 拒绝旗标，"
-          "建议用 Lightroom 决策交接。")
+    print("提示：JPEG 独立 sidecar 不被 Lightroom 读取；RAW sidecar 仅应用星级与色标，"
+          "拒绝旗标需用 Lightroom 决策交接。")
     if args.dry_run:
         for e in pre["entries"]:
             flag = "冲突" if e["conflict"] else "ok"

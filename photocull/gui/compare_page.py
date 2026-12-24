@@ -1547,7 +1547,7 @@ class ComparePage(QWidget):
             tr("已有 sidecar：{count}").format(count=summary["existing_sidecars"]),
             tr("字段冲突：{count}").format(count=summary["conflicts"]),
             tr("无写入权限：{count}").format(count=summary["unwritable"]),
-            tr("JPEG 独立 sidecar 不被 Lightroom 读取；Rating=-1 不等于 Lightroom 拒绝旗标，建议用 Lightroom 决策交接。"),
+            tr("JPEG 独立 sidecar 不被 Lightroom 读取；RAW sidecar 仅应用星级与色标，拒绝旗标需用 Lightroom 决策交接。"),
         ))
         if QMessageBox.question(self, tr("导出 XMP"), message) != QMessageBox.Yes:
             return
