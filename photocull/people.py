@@ -20,7 +20,7 @@ from . import db
 from .preview import ensure_preview
 
 MODEL_VERSION = "arcface-alignment-2"
-DEFAULT_EPSILON = 0.45
+DEFAULT_EPSILON = 0.55
 # 命名记忆回填阈值：同一人同一模型下通常 >0.6，跨人通常 <0.2。
 AUTO_NAME_THRESHOLD = 0.55
 # 跨项目记忆用于长期客户/家人等重复出现的人，阈值更保守，降低串名风险。
